@@ -10,7 +10,7 @@ const labels = document.querySelector('#labels');
 const modal = document.querySelector('#project-modal');
 const preview = document.querySelector('#preview-card');
 const isMobile = matchMedia('(max-width: 650px), (pointer: coarse)').matches;
-const state = { planets: [], capri: null, selected: null, focus: null, hover: null, elapsed: 0, dragging: false };
+const state = { planets: [], capri: null, selected: null, focus: null, resetting: false, hover: null, elapsed: 0, dragging: false, downX: 0, downY: 0 };
 const ui = {
   name: document.querySelector('#project-name'),
   status: document.querySelector('#project-status'),
@@ -25,25 +25,39 @@ const CAPRI_META = {
   id: 'capri',
   name: 'CAPRI // TITÃ DE CALIBRAÇÃO',
   status: 'ATIVO // 14 FALHAS DOCUMENTADAS // 19 ENTREGAS',
-  previewMeta: '3 FASES: GÊNESE → CALIBRAÇÃO → SOBERANIA',
-  description: 'Nó central de calibração e identidade. Conecta os 5 planetas sob o princípio: evidência antes de narrativa, pergunta antes de afirmação. Fases: (1) Gênese & Estrutura, (2) Calibração Empírica (14 falhas), (3) Soberania Auditável (19 entregas, 49 artefatos).',
+  previewMeta: 'Fase 1 (1–39): Voz crua, texto curto\nFase 2 (41–193): Expansão técnica, 66% com headers\nFase 3 (195–381): Consultora cirúrgica, ⚡ em quase tudo',
+  description: 'Nó central de calibração e identidade — conecta os 5 planetas sob o princípio: evidência antes de narrativa, pergunta antes de afirmação.\n\nEvolução (CAPRI_IDENTITY): Fase 1 (msgs 1–39): voz crua, texto curto · Fase 2 (msgs 41–193): expansão técnica, respostas longas · Fase 3 (msgs 195–381): consolidação como consultora, ironia cirúrgica.',
   techStack: ['14 Falhas (CAPRI_CALIBRATION.md)', '3 Fases (CAPRI_IDENTITY.md)', '19 Entregas (TIMELINE.md)', '49 Artefatos (EVIDENCE_MAP.md)'],
   identityUrl: 'https://github.com/VictorRamosHC/hughs-universe/blob/main/docs/CAPRI_IDENTITY_DEMO.md',
   calibrationUrl: 'https://github.com/VictorRamosHC/hughs-universe/blob/main/docs/CAPRI_CALIBRATION_DEMO.md'
 };
 
 function hasWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
-function showFallback(worlds) { canvas.hidden = true; fallback.hidden = false; document.querySelector('#fallback-worlds').innerHTML = worlds.map(p => `<a href="${p.repoUrl}" target="_blank" rel="noopener">${p.name} · ${p.status} ↗</a>`).join(''); }
+function showFallback(worlds) {
+  canvas.hidden = true;
+  fallback.hidden = false;
+  const capriLinks = `<a href="${CAPRI_META.identityUrl}" target="_blank" rel="noopener">${CAPRI_META.name} · CAPRI_IDENTITY (DEMO) ↗</a><a href="${CAPRI_META.calibrationUrl}" target="_blank" rel="noopener">${CAPRI_META.name} · CAPRI_CALIBRATION (DEMO) ↗</a>`;
+  document.querySelector('#fallback-worlds').innerHTML = capriLinks + worlds.map(p => `<a href="${p.repoUrl}" target="_blank" rel="noopener">${p.name} · ${p.status} ↗</a>`).join('');
+}
 const planets = await fetch('./planets.json').then(r => r.ok ? r.json() : Promise.reject(new Error('Não foi possível carregar planets.json')));
 if (!hasWebGL()) showFallback(planets); else init(planets);
 
+function getOverviewPose() {
+  const aspect = innerWidth / Math.max(innerHeight, 1);
+  return aspect < 1
+    ? { pos: new THREE.Vector3(0, 24, 68), target: new THREE.Vector3(0, 0, 0) }
+    : { pos: new THREE.Vector3(0, 17, 50), target: new THREE.Vector3(0, 0, 0) };
+}
+
 function init(data) {
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#05070e'); scene.fog = new THREE.FogExp2('#05070e', .022);
-  const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, .1, 220); camera.position.set(0, 14, 42);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#05070e'); scene.fog = new THREE.FogExp2('#05070e', .018);
+  const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, .1, 240);
+  const overview = getOverviewPose();
+  camera.position.copy(overview.pos);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), isMobile ? .75 : 1.05, .5, .24));
-  const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .055; controls.minDistance = 11; controls.maxDistance = 75; controls.autoRotate = true; controls.autoRotateSpeed = .24;
-  scene.add(new THREE.HemisphereLight('#f5f3ee', '#090909', 1.15)); const key = new THREE.PointLight('#8b0000', 24, 65); key.position.set(8, 11, 8); scene.add(key);
+  const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .055; controls.minDistance = 12; controls.maxDistance = 85; controls.autoRotate = true; controls.autoRotateSpeed = .24;
+  scene.add(new THREE.HemisphereLight('#f5f3ee', '#090909', 1.15)); const key = new THREE.PointLight('#8b0000', 26, 75); key.position.set(8, 11, 8); scene.add(key);
   const root = new THREE.Group(); scene.add(root);
   makeCore(root, data.length);
   makeDust(scene);
@@ -52,13 +66,23 @@ function init(data) {
 
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   const tempVec = new THREE.Vector3();
-  addEventListener('pointerdown', () => state.dragging = false);
+  const setPointer = e => pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  addEventListener('pointerdown', e => {
+    state.dragging = false;
+    state.downX = e.clientX;
+    state.downY = e.clientY;
+    setPointer(e);
+  });
   addEventListener('pointermove', e => {
-    pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-    state.dragging = state.dragging || e.buttons === 1;
+    setPointer(e);
+    if (e.buttons === 1 && Math.hypot(e.clientX - state.downX, e.clientY - state.downY) > 6) state.dragging = true;
     if (!state.dragging && !state.focus) hover();
   });
-  addEventListener('pointerup', () => { if (!state.dragging && !state.focus) pick(); });
+  addEventListener('pointerup', e => {
+    if (e.target !== canvas) return;
+    setPointer(e);
+    if (!state.dragging && !state.focus) pick();
+  });
   addEventListener('keydown', e => { if (e.key === 'Escape') reset(); });
   document.querySelector('.close').addEventListener('click', reset);
 
@@ -106,6 +130,7 @@ function init(data) {
 
   function selectCapri() {
     state.capri.hovered = false;
+    state.resetting = false;
     preview.classList.remove('visible');
     state.selected = state.capri;
     state.focus = {
@@ -113,13 +138,14 @@ function init(data) {
       start: camera.position.clone(),
       targetStart: controls.target.clone(),
       target: new THREE.Vector3(0, 0, 0),
-      camera: new THREE.Vector3(0, 5.5, 19)
+      camera: new THREE.Vector3(0, 6.5, 22)
     };
     controls.autoRotate = false;
   }
 
   function select(entry) {
     if (state.hover && state.hover !== entry && state.hover !== state.capri) state.hover.mesh.scale.setScalar(1);
+    state.resetting = false;
     preview.classList.remove('visible');
     const worldPosition = entry.mesh.getWorldPosition(new THREE.Vector3());
     state.selected = entry;
@@ -141,9 +167,9 @@ function init(data) {
       ui.description.textContent = CAPRI_META.description;
       ui.stack.replaceChildren(...CAPRI_META.techStack.map(item => { const li = document.createElement('li'); li.textContent = item; return li; }));
       ui.visit.href = CAPRI_META.identityUrl;
-      ui.visit.innerHTML = 'ABRIR CAPRI_IDENTITY.md <span>↗</span>';
+      ui.visit.innerHTML = 'ABRIR CAPRI_IDENTITY.md (DEMO) <span>↗</span>';
       ui.visitSecondary.href = CAPRI_META.calibrationUrl;
-      ui.visitSecondary.innerHTML = 'ABRIR CAPRI_CALIBRATION.md <span>↗</span>';
+      ui.visitSecondary.innerHTML = 'ABRIR CAPRI_CALIBRATION.md (DEMO) <span>↗</span>';
       ui.visitSecondary.hidden = false;
     } else {
       ui.name.textContent = entry.logical.name;
@@ -159,9 +185,18 @@ function init(data) {
   }
 
   function reset() {
+    if (!state.selected && !state.focus && !modal.classList.contains('open')) return;
     if (state.selected && state.selected !== state.capri) state.selected.mesh.scale.setScalar(1);
+    const pose = getOverviewPose();
     state.selected = null;
-    state.focus = null;
+    state.resetting = true;
+    state.focus = {
+      progress: 0,
+      start: camera.position.clone(),
+      targetStart: controls.target.clone(),
+      target: pose.target,
+      camera: pose.pos
+    };
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
     controls.autoRotate = true;
@@ -185,44 +220,44 @@ function init(data) {
     const core = new THREE.Group();
     parent.add(core);
 
-    // 1.8x scale of previous 3.1 central star -> ~5.58 radius
+    // 1.8x scale of previous 3.1 central star -> 5.58 radius
     const hitMesh = new THREE.Mesh(
       new THREE.IcosahedronGeometry(5.1, 2),
-      new THREE.MeshBasicMaterial({ color: '#111317', transparent: true, opacity: .88 })
+      new THREE.MeshBasicMaterial({ color: '#0d0406', transparent: true, opacity: .58 })
     );
     core.add(hitMesh);
 
     const wireMat = new THREE.MeshStandardMaterial({
       color: '#8B0000',
       emissive: '#8B0000',
-      emissiveIntensity: .65,
+      emissiveIntensity: .85,
       wireframe: true,
-      roughness: .4,
-      metalness: .7
+      roughness: .35,
+      metalness: .5
     });
     const wireOrb = new THREE.Mesh(new THREE.IcosahedronGeometry(5.58, 3), wireMat);
     core.add(wireOrb);
 
-    // 5 asymmetric concentric orbital rings connecting to the 5 planets
+    // 5 asymmetric concentric orbital rings at distinct angles
     const rings = [];
     const ringTilts = [
-      [0.35, 0.2, 0.1],
-      [1.05, -0.45, 0.3],
-      [-0.65, 0.85, -0.25],
-      [1.45, 0.15, 0.75],
-      [-1.15, -0.6, 0.5]
+      [1.22, 0.12, 0.18],
+      [0.82, -0.58, 0.42],
+      [1.52, 0.62, -0.35],
+      [0.45, 0.95, 0.72],
+      [-0.95, -0.42, 0.88]
     ];
     for (let i = 0; i < 5; i++) {
       const rMat = new THREE.MeshStandardMaterial({
         color: '#8B0000',
         emissive: '#8B0000',
-        emissiveIntensity: .45,
-        metalness: .85,
+        emissiveIntensity: .55,
+        metalness: .75,
         roughness: .25,
         transparent: true,
-        opacity: .75
+        opacity: .78
       });
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(6.4 + i * .58, .038, 8, 96), rMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(6.3 + i * .68, .042, 8, 96), rMat);
       ring.rotation.set(...ringTilts[i]);
       core.add(ring);
       rings.push(ring);
@@ -273,14 +308,14 @@ function init(data) {
     state.elapsed += dt;
 
     // Subtle 2s loop pulse on CAPRI wireframe
-    const pulse = 0.55 + 0.30 * Math.sin(state.elapsed * Math.PI);
-    state.capri.wireMat.emissiveIntensity = state.capri.hovered ? pulse + 0.35 : pulse;
+    const pulse = 0.70 + 0.30 * Math.sin(state.elapsed * Math.PI);
+    state.capri.wireMat.emissiveIntensity = state.capri.hovered ? pulse + 0.45 : pulse;
     state.capri.wireOrb.rotation.y += dt * 0.08;
 
     // Rings glow brighter on hover
     state.capri.rings.forEach((ring, i) => {
-      ring.material.emissiveIntensity = state.capri.hovered ? 1.25 : .45;
-      ring.material.opacity = state.capri.hovered ? .98 : .75;
+      ring.material.emissiveIntensity = state.capri.hovered ? 1.35 : .55;
+      ring.material.opacity = state.capri.hovered ? .98 : .78;
       ring.rotation.z += dt * (0.04 + i * 0.015) * (state.capri.hovered ? 1.8 : 1);
     });
 
@@ -298,7 +333,7 @@ function init(data) {
     });
     pAttr.needsUpdate = true;
 
-    if (!state.focus) {
+    if (!state.focus || state.resetting) {
       state.planets.forEach((p, idx) => {
         p.angle += p.speed * dt;
         p.mesh.position.set(Math.cos(p.angle) * p.radius, Math.sin(p.angle * 1.7) * .55, Math.sin(p.angle) * p.radius);
@@ -312,13 +347,21 @@ function init(data) {
         linePos.setXYZ(1, tempVec.x, tempVec.y, tempVec.z);
         linePos.needsUpdate = true;
       });
-    } else {
+    }
+    if (state.focus) {
       const f = state.focus;
-      f.progress = Math.min(1, f.progress + dt / 1.05);
+      f.progress = Math.min(1, f.progress + dt / (state.resetting ? 0.65 : 1.05));
       const ease = 1 - Math.pow(1 - f.progress, 3);
       camera.position.lerpVectors(f.start, f.camera, ease);
       controls.target.lerpVectors(f.targetStart, f.target, ease);
-      if (f.progress === 1 && !modal.classList.contains('open')) openModal(state.selected);
+      if (f.progress === 1) {
+        if (state.resetting) {
+          state.focus = null;
+          state.resetting = false;
+        } else if (state.selected && !modal.classList.contains('open')) {
+          openModal(state.selected);
+        }
+      }
     }
 
     root.rotation.y += dt * .018;
@@ -329,17 +372,17 @@ function init(data) {
   }
 
   function updateLabel(p, cam) {
-    const v = p.mesh.getWorldPosition(new THREE.Vector3()).project(cam), visible = v.z < 1 && !state.focus;
+    const v = p.mesh.getWorldPosition(new THREE.Vector3()).project(cam), visible = v.z < 1 && (!state.focus || state.resetting);
     p.label.style.display = visible ? 'block' : 'none';
     p.label.style.left = `${(v.x * .5 + .5) * innerWidth}px`;
     p.label.style.top = `${(-v.y * .5 + .5) * innerHeight - 32}px`;
   }
 
   function updateCapriLabel(cam) {
-    const v = new THREE.Vector3(0, 0, 0).project(cam), visible = v.z < 1 && !state.focus;
+    const v = new THREE.Vector3(0, 6.1, 0).project(cam), visible = v.z < 1 && (!state.focus || state.resetting);
     state.capri.label.style.display = visible ? 'block' : 'none';
     state.capri.label.style.left = `${(v.x * .5 + .5) * innerWidth}px`;
-    state.capri.label.style.top = `${(-v.y * .5 + .5) * innerHeight - 48}px`;
+    state.capri.label.style.top = `${(-v.y * .5 + .5) * innerHeight - 18}px`;
   }
 
   addEventListener('resize', () => {
