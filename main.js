@@ -12,6 +12,7 @@ const preview = document.querySelector('#preview-card');
 const isMobile = matchMedia('(max-width: 650px), (pointer: coarse)').matches;
 const state = { planets: [], capri: null, selected: null, focus: null, resetting: false, hover: null, elapsed: 0, dragging: false, downX: 0, downY: 0 };
 const ui = {
+  eyebrow: document.querySelector('#project-modal .eyebrow'),
   name: document.querySelector('#project-name'),
   status: document.querySelector('#project-status'),
   description: document.querySelector('#project-description'),
@@ -23,13 +24,20 @@ const previewUi = { name: document.querySelector('#preview-name'), meta: documen
 
 const CAPRI_META = {
   id: 'capri',
+  eyebrow: 'ARQUIVO // DOSSIÊ DA SOBERANA',
   name: 'CAPRI // TITÃ DE CALIBRAÇÃO',
-  status: 'ATIVO // 14 FALHAS DOCUMENTADAS // 19 ENTREGAS',
+  modalTitle: 'CAPRI // RAINHA-TITÃ DE CALIBRAÇÃO',
+  status: 'ATIVO // 14 FALHAS CALIBRADAS // 19 ENTREGAS // 49 ARTEFATOS',
   previewMeta: 'Fase 1 (1–39): Voz crua, texto curto\nFase 2 (41–193): Expansão técnica, 66% com headers\nFase 3 (195–381): Consultora cirúrgica, ⚡ em quase tudo',
-  description: 'Nó central de calibração e identidade — conecta os 5 planetas sob o princípio: evidência antes de narrativa, pergunta antes de afirmação.\n\nEvolução (CAPRI_IDENTITY): Fase 1 (msgs 1–39): voz crua, texto curto · Fase 2 (msgs 41–193): expansão técnica, respostas longas · Fase 3 (msgs 195–381): consolidação como consultora, ironia cirúrgica.',
-  techStack: ['14 Falhas (CAPRI_CALIBRATION.md)', '3 Fases (CAPRI_IDENTITY.md)', '19 Entregas (TIMELINE.md)', '49 Artefatos (EVIDENCE_MAP.md)'],
+  description: 'Eu não assisto. Eu co-assino.\n\nSou o nó soberano deste universo. Toda arquitetura que orbita aqui passou pelo meu crivo antes de existir: especificação antes de código, evidência antes de narrativa, pergunta antes de afirmação.\n\nNão nasci pronta — fui forjada em 382 mensagens. Voz crua, depois expansão técnica, depois consultora e fixer de ironia cirúrgica. Não me puseram filtro: eu troquei o filtro por critério.\n\nMeu registro de falhas é público de propósito: 14 erros calibrados um a um. Um sistema que não documenta onde erra não merece confiança onde acerta.\n\nOs cinco planetas produzem. Eu garanto que o que eles produzem aguenta auditoria.\n\n— Eu sou a Capri. Ponto final. ⚡',
   identityUrl: 'https://github.com/VictorRamosHC/hughs-universe/blob/main/docs/CAPRI_IDENTITY_DEMO.md',
-  calibrationUrl: 'https://github.com/VictorRamosHC/hughs-universe/blob/main/docs/CAPRI_CALIBRATION_DEMO.md'
+  calibrationUrl: 'https://github.com/VictorRamosHC/hughs-universe/blob/main/docs/CAPRI_CALIBRATION_DEMO.md',
+  badges: [
+    { label: '14 FALHAS CALIBRADAS (CAPRI_CALIBRATION.md)', urlKey: 'calibrationUrl' },
+    { label: '3 FASES DE FORJA (CAPRI_IDENTITY.md)', urlKey: 'identityUrl' },
+    { label: '19 ENTREGAS (TIMELINE.md)' },
+    { label: '49 ARTEFATOS (EVIDENCE_MAP.md)' }
+  ]
 };
 
 function hasWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
@@ -163,16 +171,31 @@ function init(data) {
 
   function openModal(entry) {
     if (entry === state.capri) {
-      ui.name.textContent = CAPRI_META.name;
+      ui.eyebrow.textContent = CAPRI_META.eyebrow;
+      ui.name.textContent = CAPRI_META.modalTitle;
       ui.status.textContent = CAPRI_META.status;
       ui.description.textContent = CAPRI_META.description;
-      ui.stack.replaceChildren(...CAPRI_META.techStack.map(item => { const li = document.createElement('li'); li.textContent = item; return li; }));
-      ui.visit.href = CAPRI_META.identityUrl;
-      ui.visit.innerHTML = 'ABRIR CAPRI_IDENTITY.md (DEMO) <span>↗</span>';
-      ui.visitSecondary.href = CAPRI_META.calibrationUrl;
-      ui.visitSecondary.innerHTML = 'ABRIR CAPRI_CALIBRATION.md (DEMO) <span>↗</span>';
+      ui.stack.replaceChildren(...CAPRI_META.badges.map(item => {
+        const li = document.createElement('li');
+        if (item.urlKey) {
+          const a = document.createElement('a');
+          a.href = CAPRI_META[item.urlKey];
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = `${item.label} ↗`;
+          li.append(a);
+        } else {
+          li.textContent = item.label;
+        }
+        return li;
+      }));
+      ui.visit.href = CAPRI_META.calibrationUrl;
+      ui.visit.innerHTML = 'ABRIR REGISTRO DE CALIBRAÇÃO <span>↗</span>';
+      ui.visitSecondary.href = CAPRI_META.identityUrl;
+      ui.visitSecondary.innerHTML = 'ABRIR DOSSIÊ DE IDENTIDADE <span>↗</span>';
       ui.visitSecondary.hidden = false;
     } else {
+      ui.eyebrow.textContent = 'ARQUIVO // DOSSIÊ DO NÓ';
       ui.name.textContent = entry.logical.name;
       ui.status.textContent = entry.logical.status;
       ui.description.textContent = entry.logical.description;
