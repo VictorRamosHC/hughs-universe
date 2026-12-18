@@ -45,8 +45,8 @@ if (!hasWebGL()) showFallback(planets); else init(planets);
 function getOverviewPose() {
   const aspect = innerWidth / Math.max(innerHeight, 1);
   return aspect < 1
-    ? { pos: new THREE.Vector3(0, 18, 72), target: new THREE.Vector3(0, 3.6, 0) }
-    : { pos: new THREE.Vector3(0, 13, 52), target: new THREE.Vector3(0, 3.4, 0) };
+    ? { pos: new THREE.Vector3(0, 19, 76), target: new THREE.Vector3(0, 4.2, 0) }
+    : { pos: new THREE.Vector3(0, 14, 56), target: new THREE.Vector3(0, 4.0, 0) };
 }
 
 function init(data) {
@@ -133,12 +133,13 @@ function init(data) {
     state.resetting = false;
     preview.classList.remove('visible');
     state.selected = state.capri;
+    const xShift = innerWidth > 650 ? 3.8 : 0;
     state.focus = {
       progress: 0,
       start: camera.position.clone(),
       targetStart: controls.target.clone(),
-      target: new THREE.Vector3(0, 7.2, 0),
-      camera: new THREE.Vector3(0, 8.6, 23)
+      target: new THREE.Vector3(xShift, 9.6, 0),
+      camera: new THREE.Vector3(xShift, 11.0, 27)
     };
     controls.autoRotate = false;
   }
@@ -221,9 +222,10 @@ function init(data) {
     parent.add(core);
 
     // CAPRI positioned at upper center above the solar system (2x planet scale)
-    const titanBaseY = 7.4;
+    const titanBaseY = 8.4;
     const titan = new THREE.Group();
     titan.position.set(0, titanBaseY, 0);
+    titan.scale.setScalar(1.45);
     core.add(titan);
 
     // Invisible raycast volume around seated CAPRI + hair crown (no solid fill)
@@ -437,7 +439,7 @@ function init(data) {
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
     const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: '#f5f3ee', size: .16, transparent: true, opacity: .92, depthWrite: false }));
-    core.add(particles);
+    titan.add(particles);
 
     // 5 thin red connection lines (#FF0000 at 30% opacity) emanating from CAPRI's source to the 5 planets
     const lines = [];
@@ -490,7 +492,7 @@ function init(data) {
       pAttr.setXYZ(
         i,
         p.r * Math.cos(p.theta),
-        state.capri.titan.position.y + p.centerY + p.yOffset,
+        p.centerY + p.yOffset,
         p.r * Math.sin(p.theta)
       );
     });
@@ -543,7 +545,7 @@ function init(data) {
   }
 
   function updateCapriLabel(cam) {
-    const headTop = new THREE.Vector3(0, state.capri.titan.position.y + 5.6, 0).applyMatrix4(root.matrixWorld);
+    const headTop = new THREE.Vector3(0, state.capri.titan.position.y + 7.8, 0).applyMatrix4(root.matrixWorld);
     const v = headTop.project(cam), visible = v.z < 1 && (!state.focus || state.resetting);
     state.capri.label.style.display = visible ? 'block' : 'none';
     state.capri.label.style.left = `${(v.x * .5 + .5) * innerWidth}px`;
