@@ -66,7 +66,7 @@ function init(data) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), isMobile ? .75 : 1.05, .5, .24));
   const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .055; controls.minDistance = 10; controls.maxDistance = 90; controls.target.copy(overview.target); controls.autoRotate = true; controls.autoRotateSpeed = .11; controls.rotateSpeed = .38; controls.zoomSpeed = .55; controls.panSpeed = .45;
-  scene.add(new THREE.HemisphereLight('#ffffff', '#090909', 1.65)); const key = new THREE.PointLight('#8b0000', 30, 80); key.position.set(9, 14, 10); scene.add(key); const faceLight = new THREE.PointLight('#ffffff', 18, 70); faceLight.position.set(0, 15, 24); scene.add(faceLight); const rim = new THREE.DirectionalLight('#ffffff', 1.4); rim.position.set(-8, 18, -6); scene.add(rim);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#090909', 1.65)); const key = new THREE.PointLight('#8b0000', 30, 80); key.position.set(9, 14, 10); scene.add(key); const faceLight = new THREE.PointLight('#ffffff', 18, 70); faceLight.position.set(0, 15, 24); scene.add(faceLight); const rim = new THREE.DirectionalLight('#dfe8ff', 3.2); rim.position.set(-8, 18, -10); scene.add(rim);
   const root = new THREE.Group(); scene.add(root);
   makeCore(root, data.length);
   makeDust(scene);
@@ -327,6 +327,21 @@ function init(data) {
     }, undefined, err => console.error('Capri GLB failed', err));
 
     const faceLight = new THREE.PointLight('#ffffff', 5, 30, 1.6); faceLight.position.set(0, 3.4, 7); titan.add(faceLight);
+
+    // Soft radial glow behind Capri so the dark suit separates from the dark universe.
+    const glowCanvas = document.createElement('canvas'); glowCanvas.width = glowCanvas.height = 256;
+    const gtx = glowCanvas.getContext('2d');
+    const grad = gtx.createRadialGradient(128,128,10,128,128,128);
+    grad.addColorStop(0,'rgba(190,205,235,0.55)');
+    grad.addColorStop(0.45,'rgba(120,140,190,0.22)');
+    grad.addColorStop(1,'rgba(80,100,160,0)');
+    gtx.fillStyle = grad; gtx.fillRect(0,0,256,256);
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(9.5, 9.5),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowCanvas), transparent: true, depthWrite: false })
+    );
+    glow.position.set(0, 2.1, -2.6);
+    titan.add(glow);
     const halo = new THREE.Mesh(new THREE.TorusGeometry(1.38, .014, 8, 112), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .30, depthWrite: false }));
     halo.position.set(0, 4.05, -.55); halo.rotation.set(.16, -.10, -.06); titan.add(halo);
 
