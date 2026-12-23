@@ -246,7 +246,7 @@ function init(data) {
     parent.add(core);
 
     // CAPRI positioned at upper center above the solar system (2x planet scale)
-    const titanBaseY = 7.25;
+    const titanBaseY = 6.45;
     const titan = new THREE.Group();
     titan.position.set(0, titanBaseY, 0);
     titan.scale.setScalar(2.08);
@@ -315,11 +315,11 @@ function init(data) {
         if (!obj.isMesh) return;
         obj.geometry.computeVertexNormals();
         const solid = new THREE.Mesh(obj.geometry, new THREE.MeshStandardMaterial({
-          color: '#0a0c11', emissive: '#05070c', emissiveIntensity: .55,
+          color: '#181b23', emissive: '#0b0e16', emissiveIntensity: .75,
           roughness: .42, metalness: .35
         }));
         const wire = new THREE.Mesh(obj.geometry, new THREE.MeshBasicMaterial({
-          color: '#ffffff', wireframe: true, transparent: true, opacity: .16,
+          color: '#ffffff', wireframe: true, transparent: true, opacity: .10,
           depthWrite: false
         }));
         wire.scale.setScalar(1.002);
@@ -327,13 +327,14 @@ function init(data) {
         holder.add(solid, wire);
         capriBody.add(holder);
       });
-      capriBody.scale.setScalar(3.05);
+      capriBody.scale.setScalar(2.72);
       capriBody.position.set(0, 1.28, 0);
       capriBody.rotation.y = -0.06;
     }, undefined, err => console.error('Capri GLB failed', err));
 
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.55, .014, 8, 112), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .30, depthWrite: false }));
-    halo.position.set(0, 3.72, -.55); halo.rotation.set(.16, -.10, -.06); titan.add(halo);
+    const faceLight = new THREE.PointLight('#ffffff', 55, 30, 1.6); faceLight.position.set(0, 3.4, 7); titan.add(faceLight);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.38, .014, 8, 112), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .30, depthWrite: false }));
+    halo.position.set(0, 4.05, -.55); halo.rotation.set(.16, -.10, -.06); titan.add(halo);
 
     // Smaller Central Star below CAPRI at (0, 0, 0), pulsing in dark red (#8B0000) — she generates it
     const starGroup = new THREE.Group();
@@ -434,7 +435,7 @@ function init(data) {
     const pulseWave = Math.sin(state.elapsed * Math.PI);
     const pulse = 0.85 + 0.30 * pulseWave;
     const bodyScale = state.capri.hovered ? 1.025 : 1 + .006 * pulseWave;
-    state.capri.capriBody.scale.setScalar(3.05 * bodyScale);
+    state.capri.capriBody.scale.setScalar(2.72 * bodyScale);
     state.capri.capriBody.rotation.y = -0.06 + Math.sin(state.elapsed * .55) * .045;
     state.capri.halo.rotation.z += dt * .08;
     state.capri.whiteGlowMat.emissiveIntensity = (state.capri.hovered ? 1.65 : 1.05) + 0.22 * pulseWave;
@@ -515,7 +516,7 @@ function init(data) {
     const v = headTop.project(cam), visible = v.z < 1 && (!state.focus || state.resetting);
     state.capri.label.style.display = visible ? 'block' : 'none';
     state.capri.label.style.left = `${(v.x * .5 + .5) * innerWidth}px`;
-    state.capri.label.style.top = `${(-v.y * .5 + .5) * innerHeight - 14}px`;
+    state.capri.label.style.top = `${Math.max(118, (-v.y * .5 + .5) * innerHeight - 64)}px`;
   }
 
   addEventListener('resize', () => {
