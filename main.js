@@ -419,7 +419,7 @@ function init(data) {
     label.innerHTML = '<strong>CAPRI // TITÃ DE CALIBRAÇÃO</strong><span>ATIVO // 14 FALHAS DOCUMENTADAS // 19 ENTREGAS</span>';
     labels.append(label);
 
-    state.capri = { core, titan, titanBaseY, capriBody, head, starGroup, starMat, starWireMat, hitMesh, whiteGlowMat, halo, rings, particles, particleData, lines, label, hovered: false };
+    state.capri = { core, titan, titanBaseY, capriBody, head: null, starGroup, starMat, starWireMat, hitMesh, whiteGlowMat, halo, rings, particles, particleData, lines, label, hovered: false };
   }
 
   function makeDust(parent) { const count = isMobile ? 30000 : 52000, pos = new Float32Array(count * 3); for (let i=0;i<count;i++) { const r = 7 + Math.random()*65, a = Math.random()*Math.PI*2; pos[i*3] = Math.cos(a)*r; pos[i*3+1] = (Math.random()-.5)*3.5; pos[i*3+2] = Math.sin(a)*r; } const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(pos,3)); parent.add(new THREE.Points(geometry,new THREE.PointsMaterial({color:'#f5f3ee',size:.035,transparent:true,opacity:.55,depthWrite:false}))); }
