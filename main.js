@@ -315,7 +315,7 @@ function init(data) {
         if (!obj.isMesh) return;
         obj.geometry.computeVertexNormals();
         const mat = obj.material.clone();
-        mat.metalness = 0; mat.roughness = .68; mat.color.setScalar(.82);
+        mat.metalness = 0; mat.roughness = .68; mat.color.setScalar(.9);
         const solid = new THREE.Mesh(obj.geometry, mat);
         const wire = new THREE.Mesh(obj.geometry, new THREE.MeshBasicMaterial({
           color: '#ffffff', wireframe: true, transparent: true, opacity: .035,
@@ -331,7 +331,7 @@ function init(data) {
       capriBody.rotation.y = -0.06;
     }, undefined, err => console.error('Capri GLB failed', err));
 
-    const faceLight = new THREE.PointLight('#ffffff', 22, 30, 1.6); faceLight.position.set(0, 3.4, 7); titan.add(faceLight);
+    const faceLight = new THREE.PointLight('#ffffff', 12, 30, 1.6); faceLight.position.set(0, 3.4, 7); titan.add(faceLight);
     const halo = new THREE.Mesh(new THREE.TorusGeometry(1.38, .014, 8, 112), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .30, depthWrite: false }));
     halo.position.set(0, 4.05, -.55); halo.rotation.set(.16, -.10, -.06); titan.add(halo);
 
