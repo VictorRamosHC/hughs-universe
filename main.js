@@ -259,38 +259,38 @@ function init(data) {
     hitMesh.position.set(0, 2.2, 0);
     titan.add(hitMesh);
 
-    // Black wireframe body + neon magenta (#FF00FF) contour lines + green (#00FF00) accents
+    // Monochrome wireframe body + white contour/glow accents
     const blackWireMat = new THREE.MeshBasicMaterial({
       color: '#000000',
       wireframe: true
     });
     const contourMat = new THREE.LineBasicMaterial({
-      color: '#FF00FF',
+      color: '#f5f3ee',
       transparent: true,
       opacity: .92
     });
-    const hairWireMat = new THREE.MeshStandardMaterial({
-      color: '#FF1493',
-      emissive: '#FF00FF',
+    const portraitGlowMat = new THREE.MeshStandardMaterial({
+      color: '#f5f3ee',
+      emissive: '#f5f3ee',
       emissiveIntensity: .95,
       wireframe: true,
       roughness: .3,
       metalness: .4
     });
     const hairEdgeMat = new THREE.LineBasicMaterial({
-      color: '#FF00FF',
+      color: '#f5f3ee',
       transparent: true,
       opacity: .88
     });
-    const greenGlowMat = new THREE.MeshStandardMaterial({
-      color: '#00FF00',
-      emissive: '#00FF00',
+    const whiteGlowMat = new THREE.MeshStandardMaterial({
+      color: '#f5f3ee',
+      emissive: '#ffffff',
       emissiveIntensity: 1.6,
       roughness: .2,
       metalness: .2
     });
-    const greenLineMat = new THREE.LineBasicMaterial({
-      color: '#00FF00',
+    const whiteLineMat = new THREE.LineBasicMaterial({
+      color: '#f5f3ee',
       transparent: true,
       opacity: .90
     });
@@ -307,47 +307,68 @@ function init(data) {
       return holder;
     }
 
-    // Head: abstract wireframe silhouette (no face except 2 glowing green eyes)
-    addContouredWire(new THREE.IcosahedronGeometry(0.82, 1), titan, [0, 2.75, 0], null, [0.92, 1.08, 0.92]);
+    // Hybrid 2.5D identity: illustrated face layer anchored to dimensional hair/headphone geometry.
+    addContouredWire(new THREE.IcosahedronGeometry(0.86, 2), titan, [0, 2.82, -0.18], null, [0.92, 1.08, 0.82]);
 
-    // Eyes: two glowing green (#00FF00) points — only facial detail
-    [-0.27, 0.27].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), greenGlowMat);
-      eye.position.set(ex, 2.82, 0.74);
-      titan.add(eye);
+    const portraitTexture = new THREE.TextureLoader().load('./assets/capri-head.svg');
+    portraitTexture.colorSpace = THREE.SRGBColorSpace;
+    portraitTexture.anisotropy = 4;
+    const portraitMat = new THREE.SpriteMaterial({
+      map: portraitTexture,
+      transparent: true,
+      depthWrite: false,
+      opacity: .98
     });
+    const portrait = new THREE.Sprite(portraitMat);
+    portrait.position.set(0, 3.02, 0.62);
+    portrait.scale.set(3.55, 3.12, 1);
+    portrait.renderOrder = 4;
+    titan.add(portrait);
 
-    // Explosive geometric angular hair crown in neon magenta/pink (#FF00FF / #FF1493)
-    const hairGroup = new THREE.Group();
-    hairGroup.position.set(0, 3.0, -0.1);
-    titan.add(hairGroup);
-    const shardAngles = [
-      { rx: -0.15, rz: 0.0, sx: 2.8, sy: 2.5, sz: 0.85, ox: 0, oy: 1.35 },
-      { rx: -0.05, rz: 0.52, sx: 2.4, sy: 2.4, sz: 0.8, ox: -1.35, oy: 1.05 },
-      { rx: -0.05, rz: -0.52, sx: 2.4, sy: 2.4, sz: 0.8, ox: 1.35, oy: 1.05 },
-      { rx: 0.12, rz: 1.08, sx: 1.9, sy: 2.2, sz: 0.75, ox: -1.85, oy: 0.2 },
-      { rx: 0.12, rz: -1.08, sx: 1.9, sy: 2.2, sz: 0.75, ox: 1.85, oy: 0.2 },
-      { rx: 0.22, rz: 1.48, sx: 1.4, sy: 1.7, sz: 0.7, ox: -1.45, oy: -0.45 },
-      { rx: 0.22, rz: -1.48, sx: 1.4, sy: 1.7, sz: 0.7, ox: 1.45, oy: -0.45 }
+    // Dimensional bun and headphone arc behind the portrait layer.
+    const bun = addContouredWire(new THREE.IcosahedronGeometry(0.46, 2), titan, [1.02, 4.08, -0.28], [0.2, 0.4, -0.25], [1, 0.88, 0.9]);
+    const headphoneArc = new THREE.Mesh(
+      new THREE.TorusGeometry(1.02, 0.045, 8, 48, Math.PI * 1.08),
+      whiteGlowMat
+    );
+    headphoneArc.position.set(0.08, 3.18, 0.28);
+    headphoneArc.rotation.z = -0.18;
+    titan.add(headphoneArc);
+
+    // Calibration halo and shoulder nodes from the reference composition.
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.72, 0.018, 6, 96),
+      new THREE.MeshBasicMaterial({ color: '#f5f3ee', transparent: true, opacity: .42 })
+    );
+    halo.position.set(0, 3.05, -0.42);
+    halo.rotation.set(0.18, -0.12, -0.08);
+    titan.add(halo);
+
+    const nodePositions = [
+      new THREE.Vector3(-2.35, 2.55, 0.15),
+      new THREE.Vector3(2.35, 2.55, 0.15),
+      new THREE.Vector3(-1.72, 1.72, 0.42),
+      new THREE.Vector3(1.72, 1.72, 0.42),
+      new THREE.Vector3(0, 4.62, -0.15)
     ];
-    shardAngles.forEach(({ rx, rz, sx, sy, sz, ox, oy }) => {
-      const shardGeo = new THREE.ConeGeometry(0.75, 1.8, 4, 2);
-      const shard = new THREE.Mesh(shardGeo, hairWireMat);
-      const shardEdges = new THREE.LineSegments(new THREE.EdgesGeometry(shardGeo, 10), hairEdgeMat);
-      const holder = new THREE.Group();
-      holder.position.set(ox, oy, 0);
-      holder.rotation.set(rx, 0, rz);
-      holder.scale.set(sx * 0.55, sy * 0.55, sz * 0.65);
-      holder.add(shard, shardEdges);
-      hairGroup.add(holder);
+    const nodeLineGeo = new THREE.BufferGeometry().setFromPoints([
+      nodePositions[0], nodePositions[2], nodePositions[2], new THREE.Vector3(-0.62, 2.35, 0.55),
+      nodePositions[1], nodePositions[3], nodePositions[3], new THREE.Vector3(0.62, 2.35, 0.55),
+      nodePositions[4], new THREE.Vector3(0, 3.95, 0.1)
+    ]);
+    titan.add(new THREE.LineSegments(nodeLineGeo, whiteLineMat));
+    nodePositions.forEach(pos => {
+      const node = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), whiteGlowMat);
+      node.position.copy(pos);
+      titan.add(node);
     });
 
     // Neck collar & torso (seated relaxed silhouette)
     addContouredWire(new THREE.CylinderGeometry(0.24, 0.30, 0.45, 6, 1, true), titan, [0, 1.92, 0]);
-    const greenCollar = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.035, 6, 20), greenGlowMat);
-    greenCollar.position.set(0, 1.82, 0);
-    greenCollar.rotation.x = Math.PI / 2;
-    titan.add(greenCollar);
+    const whiteCollar = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.035, 6, 20), whiteGlowMat);
+    whiteCollar.position.set(0, 1.82, 0);
+    whiteCollar.rotation.x = Math.PI / 2;
+    titan.add(whiteCollar);
 
     addContouredWire(new THREE.CylinderGeometry(1.12, 0.54, 1.95, 8, 3, true), titan, [0, 0.88, 0], null, [1, 1, 0.62]);
     // Stylized geometric skirt/hip flare (as in reference silhouette)
@@ -369,7 +390,7 @@ function init(data) {
       const shin = addContouredWire(shinGeo, titan, knee.clone().lerp(ankle, 0.5).toArray());
       shin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), shinDir.normalize());
 
-      // Arms relaxed, resting toward knees / slightly open with green wrist accents
+      // Arms relaxed, resting toward knees / slightly open with white wrist accents
       const shoulder = new THREE.Vector3(side * 1.15, 1.65, 0);
       const elbow = new THREE.Vector3(side * 1.72, 0.45, 0.28);
       const hand = new THREE.Vector3(side * 1.62, -0.52, 0.82);
@@ -382,18 +403,18 @@ function init(data) {
       const foreArm = addContouredWire(new THREE.CylinderGeometry(0.13, 0.09, foreDir.length(), 6, 2, true), titan, elbow.clone().lerp(hand, 0.5).toArray());
       foreArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), foreDir.normalize());
 
-      const wristRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 6, 16), greenGlowMat);
+      const wristRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 6, 16), whiteGlowMat);
       wristRing.position.copy(hand);
       wristRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), foreDir.normalize());
       titan.add(wristRing);
     });
 
-    // Subtle green wireframe accent lines on torso axis
+    // Subtle white wireframe accent lines on torso axis
     const accentGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, -0.1, 0.42), new THREE.Vector3(0, 1.72, 0.48),
       new THREE.Vector3(-0.65, 1.35, 0.45), new THREE.Vector3(0.65, 1.35, 0.45)
     ]);
-    titan.add(new THREE.LineSegments(accentGeo, greenLineMat));
+    titan.add(new THREE.LineSegments(accentGeo, whiteLineMat));
 
     // Smaller Central Star below CAPRI at (0, 0, 0), pulsing in dark red (#8B0000) — she generates it
     const starGroup = new THREE.Group();
@@ -479,7 +500,7 @@ function init(data) {
     label.innerHTML = '<strong>CAPRI // TITÃ DE CALIBRAÇÃO</strong><span>ATIVO // 14 FALHAS DOCUMENTADAS // 19 ENTREGAS</span>';
     labels.append(label);
 
-    state.capri = { core, titan, titanBaseY, starGroup, starMat, starWireMat, hitMesh, hairWireMat, greenGlowMat, rings, particles, particleData, lines, label, hovered: false };
+    state.capri = { core, titan, titanBaseY, starGroup, starMat, starWireMat, hitMesh, portrait, portraitMat, whiteGlowMat, halo, rings, particles, particleData, lines, label, hovered: false };
   }
 
   function makeDust(parent) { const count = isMobile ? 30000 : 52000, pos = new Float32Array(count * 3); for (let i=0;i<count;i++) { const r = 7 + Math.random()*65, a = Math.random()*Math.PI*2; pos[i*3] = Math.cos(a)*r; pos[i*3+1] = (Math.random()-.5)*3.5; pos[i*3+2] = Math.sin(a)*r; } const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(pos,3)); parent.add(new THREE.Points(geometry,new THREE.PointsMaterial({color:'#f5f3ee',size:.035,transparent:true,opacity:.55,depthWrite:false}))); }
@@ -493,8 +514,11 @@ function init(data) {
     // Subtle 2s loop pulse on hair, green eyes, and central dark-red star below
     const pulseWave = Math.sin(state.elapsed * Math.PI);
     const pulse = 0.85 + 0.30 * pulseWave;
-    state.capri.hairWireMat.emissiveIntensity = state.capri.hovered ? pulse + 0.45 : pulse;
-    state.capri.greenGlowMat.emissiveIntensity = (state.capri.hovered ? 2.1 : 1.5) + 0.35 * pulseWave;
+    state.capri.portraitMat.opacity = state.capri.hovered ? 1 : .94 + .04 * pulseWave;
+    const portraitScale = state.capri.hovered ? 1.035 : 1 + .008 * pulseWave;
+    state.capri.portrait.scale.set(3.55 * portraitScale, 3.12 * portraitScale, 1);
+    state.capri.halo.rotation.z += dt * .08;
+    state.capri.whiteGlowMat.emissiveIntensity = (state.capri.hovered ? 1.65 : 1.05) + 0.22 * pulseWave;
     state.capri.starMat.emissiveIntensity = 0.72 + 0.30 * pulseWave;
     state.capri.starWireMat.emissiveIntensity = 0.72 + 0.30 * pulseWave;
     state.capri.titan.position.y = state.capri.titanBaseY + Math.sin(state.elapsed * 1.1) * 0.22;
