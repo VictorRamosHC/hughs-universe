@@ -266,7 +266,7 @@ function init(data) {
     const suitMat = new THREE.MeshStandardMaterial({ color: '#101216', emissive: '#05070a', emissiveIntensity: .5, roughness: .42, metalness: .48 });
     const darkMat = new THREE.MeshStandardMaterial({ color: '#050505', roughness: .35, metalness: .35 });
     const contourMat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .52 });
-    const wireMat = new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: .07, depthWrite: false });
+    const wireMat = new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: .035, depthWrite: false });
     const whiteLineMat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .92 });
     const whiteGlowMat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 1.45, roughness: .2, metalness: .15 });
     const redGlowMat = new THREE.MeshStandardMaterial({ color: '#a81b1e', emissive: '#e03236', emissiveIntensity: .9, roughness: .3, metalness: .25 });
@@ -315,10 +315,10 @@ function init(data) {
         if (!obj.isMesh) return;
         obj.geometry.computeVertexNormals();
         const mat = obj.material.clone();
-        mat.metalness = .12; mat.roughness = .52;
+        mat.metalness = 0; mat.roughness = .68; mat.color.setScalar(.82);
         const solid = new THREE.Mesh(obj.geometry, mat);
         const wire = new THREE.Mesh(obj.geometry, new THREE.MeshBasicMaterial({
-          color: '#ffffff', wireframe: true, transparent: true, opacity: .07,
+          color: '#ffffff', wireframe: true, transparent: true, opacity: .035,
           depthWrite: false
         }));
         wire.scale.setScalar(1.002);
@@ -331,7 +331,7 @@ function init(data) {
       capriBody.rotation.y = -0.06;
     }, undefined, err => console.error('Capri GLB failed', err));
 
-    const faceLight = new THREE.PointLight('#ffffff', 55, 30, 1.6); faceLight.position.set(0, 3.4, 7); titan.add(faceLight);
+    const faceLight = new THREE.PointLight('#ffffff', 22, 30, 1.6); faceLight.position.set(0, 3.4, 7); titan.add(faceLight);
     const halo = new THREE.Mesh(new THREE.TorusGeometry(1.38, .014, 8, 112), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .30, depthWrite: false }));
     halo.position.set(0, 4.05, -.55); halo.rotation.set(.16, -.10, -.06); titan.add(halo);
 
