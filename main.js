@@ -66,7 +66,7 @@ function init(data) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), isMobile ? .75 : 1.05, .5, .24));
   const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .055; controls.minDistance = 10; controls.maxDistance = 90; controls.target.copy(overview.target); controls.autoRotate = true; controls.autoRotateSpeed = .11; controls.rotateSpeed = .38; controls.zoomSpeed = .55; controls.panSpeed = .45;
-  scene.add(new THREE.HemisphereLight('#ffffff', '#090909', 1.65)); const key = new THREE.PointLight('#8b0000', 30, 80); key.position.set(9, 14, 10); scene.add(key); const faceLight = new THREE.PointLight('#ffffff', 55, 70); faceLight.position.set(0, 15, 24); scene.add(faceLight); const rim = new THREE.DirectionalLight('#ffffff', 1.4); rim.position.set(-8, 18, -6); scene.add(rim);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#090909', 1.65)); const key = new THREE.PointLight('#8b0000', 30, 80); key.position.set(9, 14, 10); scene.add(key); const faceLight = new THREE.PointLight('#ffffff', 18, 70); faceLight.position.set(0, 15, 24); scene.add(faceLight); const rim = new THREE.DirectionalLight('#ffffff', 1.4); rim.position.set(-8, 18, -6); scene.add(rim);
   const root = new THREE.Group(); scene.add(root);
   makeCore(root, data.length);
   makeDust(scene);
@@ -317,13 +317,8 @@ function init(data) {
         const mat = obj.material.clone();
         mat.metalness = 0; mat.roughness = .68; mat.color.setScalar(.9);
         const solid = new THREE.Mesh(obj.geometry, mat);
-        const wire = new THREE.Mesh(obj.geometry, new THREE.MeshBasicMaterial({
-          color: '#ffffff', wireframe: true, transparent: true, opacity: .035,
-          depthWrite: false
-        }));
-        wire.scale.setScalar(1.002);
         const holder = new THREE.Group();
-        holder.add(solid, wire);
+        holder.add(solid);
         capriBody.add(holder);
       });
       capriBody.scale.setScalar(2.72);
@@ -331,7 +326,7 @@ function init(data) {
       capriBody.rotation.y = -0.06;
     }, undefined, err => console.error('Capri GLB failed', err));
 
-    const faceLight = new THREE.PointLight('#ffffff', 12, 30, 1.6); faceLight.position.set(0, 3.4, 7); titan.add(faceLight);
+    const faceLight = new THREE.PointLight('#ffffff', 5, 30, 1.6); faceLight.position.set(0, 3.4, 7); titan.add(faceLight);
     const halo = new THREE.Mesh(new THREE.TorusGeometry(1.38, .014, 8, 112), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .30, depthWrite: false }));
     halo.position.set(0, 4.05, -.55); halo.rotation.set(.16, -.10, -.06); titan.add(halo);
 
