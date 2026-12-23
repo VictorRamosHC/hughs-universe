@@ -248,7 +248,7 @@ function init(data) {
     const titanBaseY = 8.4;
     const titan = new THREE.Group();
     titan.position.set(0, titanBaseY, 0);
-    titan.scale.setScalar(1.45);
+    titan.scale.setScalar(1.58);
     core.add(titan);
 
     // Invisible raycast volume around seated CAPRI + hair crown (no solid fill)
@@ -321,7 +321,7 @@ function init(data) {
     });
     const portrait = new THREE.Sprite(portraitMat);
     portrait.position.set(0, 3.02, 0.62);
-    portrait.scale.set(3.55, 3.12, 1);
+    portrait.scale.set(3.85, 3.38, 1);
     portrait.renderOrder = 4;
     titan.add(portrait);
 
@@ -516,7 +516,7 @@ function init(data) {
     const pulse = 0.85 + 0.30 * pulseWave;
     state.capri.portraitMat.opacity = state.capri.hovered ? 1 : .94 + .04 * pulseWave;
     const portraitScale = state.capri.hovered ? 1.035 : 1 + .008 * pulseWave;
-    state.capri.portrait.scale.set(3.55 * portraitScale, 3.12 * portraitScale, 1);
+    state.capri.portrait.scale.set(3.85 * portraitScale, 3.38 * portraitScale, 1);
     state.capri.halo.rotation.z += dt * .08;
     state.capri.whiteGlowMat.emissiveIntensity = (state.capri.hovered ? 1.65 : 1.05) + 0.22 * pulseWave;
     state.capri.starMat.emissiveIntensity = 0.72 + 0.30 * pulseWave;
