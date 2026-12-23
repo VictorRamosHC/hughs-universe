@@ -434,9 +434,8 @@ function init(data) {
     const pulseWave = Math.sin(state.elapsed * Math.PI);
     const pulse = 0.85 + 0.30 * pulseWave;
     const bodyScale = state.capri.hovered ? 1.025 : 1 + .006 * pulseWave;
-    state.capri.capriBody.scale.setScalar(bodyScale);
-    state.capri.head.rotation.y = -0.08 + Math.sin(state.elapsed * .55) * .045;
-    state.capri.head.position.y = 3.42 + Math.sin(state.elapsed * 1.1) * .022;
+    state.capri.capriBody.scale.setScalar(3.05 * bodyScale);
+    state.capri.capriBody.rotation.y = -0.06 + Math.sin(state.elapsed * .55) * .045;
     state.capri.halo.rotation.z += dt * .08;
     state.capri.whiteGlowMat.emissiveIntensity = (state.capri.hovered ? 1.65 : 1.05) + 0.22 * pulseWave;
     state.capri.starMat.emissiveIntensity = 0.72 + 0.30 * pulseWave;
